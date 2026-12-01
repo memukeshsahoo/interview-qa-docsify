@@ -178,7 +178,7 @@ A report used `.Result` on EF. At 9am the thread pool ran out of free threads. S
 
 **Cross-answer:**
 
-That still ties up a thread. I prefer real async EF.
+Wrapping a synchronous database call in `Task.Run` moves the wait to another thread. That thread is still occupied until the database replies. An EF method such as `ToListAsync` lets the server handle other work while it waits for the database.
 
 ---
 

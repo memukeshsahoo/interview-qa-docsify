@@ -26,7 +26,9 @@ static string Reverse(string s)
 
 **Cross-question:** In-place?
 
-**Cross-answer:** Strings can't be changed in place. I reverse a `char[]` or a `Span<char>` instead.
+**Cross-answer:**
+
+C# strings cannot be changed in place. I can copy the characters into a mutable buffer, reverse it, and create a new string. For arbitrary text that includes emoji or combined accents, I reverse whole text elements so I do not split characters the user sees as one.
 
 ---
 
@@ -34,7 +36,7 @@ static string Reverse(string s)
 
 **Answer:**
 
-Two pointers, one from each end. Skip anything that isn't a letter. Compare in lowercase.
+I start at both ends of the text and move inward. If the requirement is to ignore punctuation and spaces, I skip those characters, then compare the next pair without caring about case. For example, “Never odd or even” matches when read in either direction.
 
 **Example:**
 
@@ -58,7 +60,9 @@ static bool IsPalindrome(string s)
 
 **Cross-question:** LINQ `s.Reverse().SequenceEqual(s)`?
 
-**Cross-answer:** It works, but with extra allocations. Fine for small strings.
+**Cross-answer:**
+
+Cleaning the string and then reversing it can be easy to read. It also creates extra strings or arrays. For a short phrase that is fine. Comparing from both ends saves those copies when the input is long.
 
 ---
 
@@ -89,7 +93,9 @@ static int[] TwoSum(int[] nums, int target)
 
 **Cross-question:** Nested loop O(n²)?
 
-**Cross-answer:** It works, but it's too slow for large n. The hash map is O(n).
+**Cross-answer:**
+
+Comparing every possible pair is simple, but the work grows quickly as the list gets larger. A dictionary lets me remember the values already seen and look up the one I need for each new number. That usually takes one pass through the list.
 
 ---
 
@@ -97,7 +103,7 @@ static int[] TwoSum(int[] nums, int target)
 
 **Answer:**
 
-Filter, order, take, project to a DTO, async, no tracking.
+I build the query by keeping only open records, sorting them with the newest first, and limiting the result to the requested number. Then I select only the fields the screen displays and fetch the result with `ToListAsync`. For a read-only response, I use `AsNoTracking` when returning entities.
 
 **Example:**
 
@@ -115,7 +121,9 @@ var latest = await db.Incidents
 
 **Cross-question:** `ToList` then `Take`?
 
-**Cross-answer:** That pulls every open row into memory. `Take` must stay on the `IQueryable`.
+**Cross-answer:**
+
+`ToList` runs the query and brings its results into the application. If `Take(20)` comes after that call, the database may have sent thousands of rows. Keeping `Take` in the query lets the database send only the requested 20.
 
 ---
 
@@ -134,7 +142,9 @@ var counts = await db.Incidents
 
 **Cross-question:** Three `CountAsync` calls?
 
-**Cross-answer:** That's three round trips. `GroupBy` is one.
+**Cross-answer:**
+
+Separate count queries usually mean one trip to the database per count. With a grouped count, the database can return the count for each status in one request. The app then fills in zero for statuses that had no matching rows.
 
 ---
 
@@ -165,7 +175,9 @@ const search = debounce(async (q) => {
 
 **Cross-question:** Throttle?
 
-**Cross-answer:** Throttle fires at most once per interval, which suits scroll. Search wants debounce.
+**Cross-answer:**
+
+Debouncing waits until the user pauses, which is useful when someone types a search word. Throttling allows updates at most once per interval, which fits a scroll indicator that should keep moving during the scroll without updating for every event.
 
 ---
 
@@ -193,7 +205,9 @@ IEnumerable<Comment> Flatten(IEnumerable<Comment> roots)
 
 **Cross-question:** Infinite parent loop?
 
-**Cross-answer:** I guard against it with a `HashSet` of visited ids.
+**Cross-answer:**
+
+I keep a `HashSet` of IDs I have already visited. If a record points back to an earlier one, I can skip it or report invalid data. That stops the walk from following the same chain forever.
 
 ---
 
@@ -218,7 +232,9 @@ export class SelectionService {
 
 **Cross-question:** `@Input` between them?
 
-**Cross-answer:** Only if they are parent and child. For unrelated components → a service.
+**Cross-answer:**
+
+Inputs and outputs work when components have a parent-child relationship. If separate screens need the same selected customer, I put that value in a shared service so both screens can read updates without depending directly on each other.
 
 ---
 
@@ -226,7 +242,7 @@ export class SelectionService {
 
 **Answer:**
 
-`GroupBy` + `Where(g => g.Count() > 1)`, or a `HashSet` while looping through.
+I can group the items by value and keep groups that have more than one member. In a loop, I can put each value into a `HashSet` and record it when the set says it has already seen it. For `[2, 3, 2]`, the duplicate result is `2`.
 
 **Example:**
 
@@ -241,7 +257,9 @@ var dupes = ids.GroupBy(x => x)
 
 **Cross-question:** `Distinct`?
 
-**Cross-answer:** It removes the dupes, but it does not **tell you** which values were duplicated.
+**Cross-answer:**
+
+`Distinct` gives one copy of each value. For `[2, 3, 2]`, it returns `[2, 3]`. If the question is which numbers appeared more than once, I count occurrences or keep track of which values I see again.
 
 ---
 
@@ -295,7 +313,9 @@ static bool Balanced(string s)
 
 **Cross-question:** `"(()"`?
 
-**Cross-answer:** False, because the stack is not empty at the end.
+**Cross-answer:**
+
+The answer is false because at least one opening bracket was never closed. The stack holds those unmatched opening brackets. A valid expression must finish with an empty stack as well as matching every closing bracket along the way.
 
 ---
 
@@ -351,7 +371,7 @@ This is `GetWalletBalanceAsync` in NriCare. Booking create uses a stricter versi
 
 **Cross-answer:**
 
-Show it as 0 on screen. For a booking, fail if `available < required`.
+For display, I can show zero available if the calculated amount is negative. For the booking itself, I use the actual available amount and reject the booking if it cannot cover the cost. The server should check and reserve the funds together so simultaneous bookings cannot both use them.
 
 ---
 
@@ -377,7 +397,7 @@ Wallet history in NriCare works out the incoming/outgoing counts and sums with s
 
 **Cross-answer:**
 
-Yes, if `txns` is an `IQueryable`. If you `ToList` first, the grouping happens in memory.
+EF Core can translate common group-and-sum queries when the grouping stays on the `IQueryable` and the database provider supports it. If I call `ToList` first, the app loads the rows and groups them in memory. For a large list of transactions, grouping in the database avoids moving all that data.
 
 ---
 
@@ -407,7 +427,7 @@ await tx.CommitAsync(ct);
 
 **Cross-answer:**
 
-POST. It moves money, and GET should never change anything.
+I use POST because moving money changes the account. GET is for reading and can be retried or followed automatically by tools that expect it to have no side effects. For a payment request, I also use a request key so a retry cannot charge the customer twice.
 
 ---
 
@@ -415,7 +435,7 @@ POST. It moves money, and GET should never change anything.
 
 **Answer:**
 
-Filter by user and status, order, take, project. Async, no tracking.
+I keep the user and status filters in the database query, sort the remaining bookings by most recent first, and take only the requested number. Then I select the fields the list needs and fetch them asynchronously. For read-only entities, I can also turn off change tracking.
 
 **Example:**
 
@@ -437,7 +457,7 @@ Same shape as the NR user home list in NriCare. Status is an enum, not a magic s
 
 **Cross-answer:**
 
-That loads every booking for the user. Keep the `Where` on the `IQueryable`.
+If I load the list before filtering by status, the app receives every booking for the user. Keeping `Where` on the EF query lets the database return only matching bookings, which saves time and memory as the booking history grows.
 
 
 ---

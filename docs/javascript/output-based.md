@@ -28,7 +28,9 @@ Sync code runs first, then the microtask (`then`), then the timeout.
 
 **Cross-question:** Two `then`s vs one timeout?
 
-**Cross-answer:** Both `then`s run before `b`.
+**Cross-answer:**
+
+If both promise callbacks and the timer are scheduled in the same turn and neither promise is waiting for other work, both `then` callbacks run before `b`. The browser drains the promise microtask queue before moving on to the timer callback.
 
 ---
 
@@ -46,7 +48,9 @@ for (var i = 0; i < 3; i++) {
 
 **Cross-question:** `let i`?
 
-**Cross-answer:** `0` `1` `2`
+**Cross-answer:**
+
+It prints `0`, then `1`, then `2`. With `let`, each trip around the loop has its own `i`, and each callback keeps the value from the trip that created it.
 
 ---
 
@@ -101,7 +105,9 @@ false
 
 **Cross-question:** `[] == false`?
 
-**Cross-answer:** `true`, because of type coercion. Another reason to avoid `==`.
+**Cross-answer:**
+
+It returns `true`. Loose equality converts `false` to zero and the empty array eventually to an empty string, which also becomes zero in this comparison. I avoid relying on those conversions when checking input.
 
 ---
 
@@ -127,7 +133,9 @@ err
 
 **Cross-question:** `function foo(){}` above the line?
 
-**Cross-answer:** You can call it. Function declarations are fully hoisted.
+**Cross-answer:**
+
+A function declaration can be called earlier in the same scope because JavaScript sets it up before running the statements. An arrow assigned to a `const` is different. It cannot be called until that assignment has happened.
 
 ---
 
@@ -151,7 +159,9 @@ true
 
 **Cross-question:** `typeof function(){}`?
 
-**Cross-answer:** `function`
+**Cross-answer:**
+
+It returns the string `'function'`. That is the result for callable function values, so a check such as `typeof onSave === 'function'` tells me whether I can call an optional callback.
 
 ---
 
@@ -170,7 +180,9 @@ console.log(user.addr.city);
 
 **Cross-question:** `copy.name = 'B'`?
 
-**Cross-answer:** `user.name` stays `A`. The top level is copied.
+**Cross-answer:**
+
+`user.name` stays `A`. Spread created a new top-level object, so assigning `copy.name` changes only the copy. If both objects contain a reference to the same nested address, changing a field on that address can affect both.
 
 ---
 
@@ -200,7 +212,9 @@ console.log('done');
 
 **Cross-question:** `map` + `Promise.all`?
 
-**Cross-answer:** They run in parallel, and you can wait for all of them.
+**Cross-answer:**
+
+`map` makes an array of promises, and `Promise.all` lets me await their results together. They can overlap if the work is asynchronous. The resulting array follows the input order even if some requests finish earlier than others.
 
 ---
 
@@ -228,7 +242,9 @@ console.log(page(undefined));
 
 **Cross-question:** `??` with `''`?
 
-**Cross-answer:** `''` is kept, because `??` only replaces null/undefined.
+**Cross-answer:**
+
+An empty string stays an empty string with `??`. That operator only uses the fallback for `null` or `undefined`. If a blank name should also trigger a fallback, I add a separate check for blank text.
 
 ---
 
@@ -258,4 +274,6 @@ console.log(3);
 
 **Cross-question:** If `go()` is awaited by the caller?
 
-**Cross-answer:** Then the caller also waits, and the order depends on that caller.
+**Cross-answer:**
+
+With `await go()`, code after that line in the caller waits until `go` finishes. The order inside `go` stays the same. If `go` schedules a timeout without awaiting work tied to it, the caller can continue before that timeout runs.

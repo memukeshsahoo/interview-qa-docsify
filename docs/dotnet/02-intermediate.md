@@ -42,7 +42,7 @@ On many teams, people generate and apply migrations. I can change entities and F
 
 **Cross-answer:**
 
-No. It is for samples and throwaway tests. Real apps use migrations.
+`EnsureCreated` is useful when I can create a fresh database for a sample or an isolated test. I use migrations for a real application so I can apply changes, such as adding a column, while preserving existing records.
 
 ---
 
@@ -56,7 +56,7 @@ Things like my own C# methods, some date tricks, or loops inside `Where`. EF thr
 
 **Cross-answer:**
 
-With logging in **dev**, or with `ToQueryString()`. I don't log parameter values that are secrets.
+In development, I can inspect a query with `ToQueryString()` or enable EF Core command logging to see what actually runs. For example, I can check whether the database is filtering by status. I leave sensitive value logging disabled so private data stays out of logs.
 
 ---
 
@@ -98,7 +98,7 @@ Middleware runs for every request. Filters run only around MVC actions, and they
 
 **Cross-answer:**
 
-I like middleware, because it gives one consistent error JSON. Filters miss some paths.
+I use exception-handling middleware for a consistent error response across the API. It can handle failures from parts of the request pipeline it wraps, including work outside controllers. A controller exception filter is useful when the handling should apply only to certain controller actions.
 
 ---
 
@@ -140,7 +140,7 @@ It manages the handlers for me, so we don't run out of sockets and DNS doesn't g
 
 **Cross-answer:**
 
-Typed is nicer when it's for one API. Named is `CreateClient("github")`.
+A typed client gives me a class such as `ShippingClient` with methods named for that API. A named client lets me get a configured `HttpClient` with a call such as `CreateClient("github")`. Both let me keep settings like the base address and timeout in one place.
 
 ---
 
@@ -162,7 +162,7 @@ Usually no, because they run in different scopes. If both must happen together, 
 
 **Answer:**
 
-A `/health` endpoint can ping the database. Orchestrators use it.
+A health endpoint lets a hosting system check whether an app is alive or ready to accept traffic. I keep a basic liveness check cheap. A separate readiness check can confirm that an essential dependency, such as the database, is reachable before sending users to the app.
 
 **Cross-question:** Liveness vs readiness?
 
@@ -196,7 +196,7 @@ Either `/v1/...` in the URL or a header. Adding a field is usually ok. Renaming 
 
 **Cross-answer:**
 
-Yes. Clients will break.
+Yes. A client may expect a field with a particular name or type. For example, changing `total` from a number to an object could break older versions of the app. I keep the original contract available or introduce a new version so clients can move when they are ready.
 
 ---
 
@@ -280,7 +280,7 @@ For some cross-origin calls, the browser first sends an `OPTIONS` request. The A
 
 **Cross-answer:**
 
-Swagger is often on the same origin. Angular on another port counts as another origin.
+A browser treats the scheme, host, and port as part of the origin. Swagger served from the API itself may be on the same origin, while Angular served from another local port is not. The Angular request can therefore need CORS permission even when the Swagger request works.
 
 ---
 
@@ -336,7 +336,7 @@ I use a row version (`xmin` / timestamp). The second save gets a concurrency exc
 
 **Cross-answer:**
 
-That's fine for some fields, but bad for money and status. I pick per feature.
+Last-write-wins can be fine for low-risk values such as a display preference. If someone edits an order after another person has shipped it, quietly overwriting that status could cause real work or money to be lost. I detect the conflict and make the user review the current state.
 
 ---
 
@@ -350,7 +350,7 @@ EF caches the translation of a query you run a lot. It helps on hot paths. I don
 
 **Cross-answer:**
 
-Yes. You pay the compile cost once. After that it is cheaper.
+EF Core already caches the translation of queries with the same shape. A compiled query can skip the remaining lookup work on a query that runs very often. I measure the difference first because the database still has to execute it each time.
 
 ---
 
@@ -364,7 +364,7 @@ It stops one client from flooding the API. ASP.NET has middleware for this. I pa
 
 **Cross-answer:**
 
-Too many requests, retry later. Clients should back off.
+HTTP 429 tells the client it has sent more requests than the service allows right now. If the response includes `Retry-After`, the client waits that long. Backing off gives the service time to recover and avoids making the problem worse with immediate retries.
 
 ---
 

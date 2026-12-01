@@ -288,7 +288,7 @@ There's a Leaflet map inside a ticket page. Opening the notes drawer changes its
 
 **Cross-answer:**
 
-No. It breaks encapsulation, SSR, and tests.
+I avoid reaching into another component's rendered HTML. If I need a dialog to close, I use its public API or send it an event. That keeps the components easier to test and avoids depending on browser-only elements when the page also renders on the server.
 
 ---
 
@@ -385,7 +385,7 @@ A user adds a comment, and the thread uses `OnPush`. `comments.push` keeps the s
 
 **Cross-answer:**
 
-That can hide the bug. I fix the data flow instead.
+I first check whether the data actually changed and whether the view can see the change. For example, if a parent changes an item inside an array that an `OnPush` child receives, I pass a new array reference. Forcing a check can make the immediate symptom disappear while the underlying data problem remains.
 
 ---
 
@@ -472,7 +472,7 @@ The user opens Incidents and quickly goes to Settings. The list call comes back 
 
 **Cross-answer:**
 
-That works. `takeUntilDestroyed()` is just shorter and harder to forget.
+Manual cleanup works if I save the subscription and unsubscribe when the component is destroyed. In a component that listens for updates while it is open, I usually use `takeUntilDestroyed()` so Angular handles that cleanup when the user leaves.
 
 ---
 
@@ -535,7 +535,7 @@ Creating an incident returns id `88`. I navigate to `/incidents/88`. I don't pas
 
 **Cross-answer:**
 
-It's fine for passing something extra, like a flash message. Not for the record itself.
+Navigation state is handy for a temporary detail, like a message saying an order was created. I put the order ID in the URL and load the order by ID. Then a bookmarked link or a URL opened in another tab can still show the right record.
 
 ---
 
@@ -630,7 +630,7 @@ In the incident product, the header user comes from `AuthService`. List → deta
 
 **Cross-answer:**
 
-Trying `@Input` between unrelated components, using `window` globals, or bringing in NgRx for two screens.
+For two unrelated screens, I start with a shared service that has a clear job, such as sharing the selected customer. Inputs work across a parent-child relationship. A global browser variable makes ownership unclear, and a full state library adds setup that may be unnecessary for one shared value.
 
 
 ---

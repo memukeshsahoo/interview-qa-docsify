@@ -10,7 +10,7 @@ Speak for **60–90 seconds**. Do not read your whole CV.
 
 **Answer:**
 
-You can fill in the blanks. Keep it short.
+Use this as a model and swap in details from your own work.
 
 > I am a full-stack developer. I work with C#, ASP.NET Core, and Angular. Day to day I build APIs and the screens that use them — login, lists, dashboards, that kind of work.
 >
@@ -22,7 +22,7 @@ You can fill in the blanks. Keep it short.
 
 **Cross-answer:**
 
-> I built the booking and wallet flow. When an NR user books, we lock the wallet, hold the amount, and open a chat with the provider. The screen was not the hard part. The hard part was avoiding double-spending, splitting the payment when the job is completed, and making sure one association never sees another’s rows.
+> I worked on booking and payments for NriCare. When a customer books a care service, we reserve the amount in their wallet and open a chat with the provider. The reservation matters because a customer might make two bookings at the same time, and both cannot use the same money. Once the job is complete, the system splits the payment. We also check that each association can only see its own bookings.
 
 ---
 
@@ -40,7 +40,7 @@ Pick three points, newest first. Skip school unless they ask.
 
 Stay kind. Do not blame people.
 
-> I want a place where I can own bigger backend work — design, performance, helping others — and still ship Angular screens. I am not running away from a person. I want a better fit for growth.
+> I'd like more responsibility for how the server side is designed and how well it works when traffic grows. I also enjoy building Angular screens because that keeps me close to what users need. I'm looking for a role where I can do both and help teammates when they get stuck.
 
 ---
 
@@ -50,7 +50,7 @@ Stay kind. Do not blame people.
 
 Give two, with a small proof.
 
-> First, I can turn a fuzzy request into a small slice that ships: table, API, screen, and who is allowed to use it. Second, I debug in a calm order. I reproduce the problem, I find which layer is wrong — UI, API, EF, or database — then I fix the real cause, not a patch on top.
+> I'm good at turning a broad request into a small feature people can use. For a dashboard, I'd start by agreeing on one useful number, who should see it, and where the data comes from. I'm also methodical when something breaks. I reproduce the problem and follow the data from the screen to the server so I can fix the step where it goes wrong.
 
 **Cross-question:** When did one of those strengths go wrong?
 

@@ -44,7 +44,7 @@ There is only one `var i`, shared by all three callbacks. `let` creates a new `i
 
 **Cross-answer:**
 
-Yes. It is written into the spec so this bug goes away.
+Modern JavaScript specifies that array sorting is stable. If two rows compare equal, they stay in their original order. For example, after sorting a list by priority, items with the same priority can retain their earlier order by date.
 
 ---
 
@@ -58,7 +58,7 @@ Yes. It is written into the spec so this bug goes away.
 
 **Cross-answer:**
 
-You cannot use a class before its line. It behaves like `let`, not like `function`.
+A class declaration is available only after execution reaches it. If I run `new Order()` before the `class Order` declaration is initialized, I get a `ReferenceError`. I put the class before the code that creates it.
 
 ---
 
@@ -86,7 +86,7 @@ All three set `this`. `bind` returns a new function. `call` runs the function ri
 
 **Cross-answer:**
 
-It does not change `this`. Arrows take `this` from where they are written.
+An arrow function keeps the `this` value from where it was created. Calling it with `call`, `apply`, or `bind` cannot replace that value. That is why an arrow created inside a controller method can still use the controller when it runs later.
 
 ---
 
@@ -120,7 +120,7 @@ It is the same thing underneath. `await` is just easier to read, and `try/catch`
 
 **Cross-answer:**
 
-`forEach` does not wait. I use `for...of`, or `map` + `Promise.all`.
+`forEach` does not wait for promises from its callbacks. I use `for...of` with `await` for one request at a time. For independent requests, I can start them with `map` and wait for the group with `Promise.all`.
 
 ---
 
@@ -210,7 +210,7 @@ I copy the nested part too, or use a structured clone when I really need a deep 
 
 **Cross-answer:**
 
-`0 || 10` gives 10, which is wrong. Use `??`.
+If zero is a valid value, such as zero retries, `0 || 10` changes its meaning by replacing it with 10. `0 ?? 10` keeps zero and only uses the fallback for `null` or `undefined`.
 
 ---
 
@@ -252,7 +252,7 @@ I cannot really “fix CORS” in Angular, except with a **dev proxy**. The API 
 
 **Cross-answer:**
 
-No. CORS is a browser safety lock. The API still needs its own login.
+CORS controls which websites a browser lets read responses across origins. The API still needs to identify callers and check their permissions. For example, an orders endpoint should verify who owns the order on every request, regardless of where the request comes from.
 
 ---
 
@@ -266,7 +266,7 @@ No. CORS is a browser safety lock. The API still needs its own login.
 
 **Cross-answer:**
 
-It keeps `this`. It costs one function per instance, which is fine for UI handlers.
+An arrow field can keep the instance's `this` when a handler is passed to another part of the app. Each instance gets its own function. That is usually a reasonable cost for a button handler, while a regular method can be shared across many objects.
 
 ---
 
@@ -280,7 +280,7 @@ It keeps `this`. It costs one function per instance, which is fine for UI handle
 
 **Cross-answer:**
 
-It can be slow there. I prefer comparing id + version.
+Deep equality can walk through every field in a large object. If my API gives an item a version that changes on each relevant update, comparing the ID and version can answer the same question with much less work.
 
 ---
 
@@ -294,7 +294,7 @@ It schedules a function as a microtask, the same kind as `then`. It is useful to
 
 **Cross-answer:**
 
-The microtask runs sooner. A timeout is a normal task.
+After the current JavaScript finishes, the event loop runs queued microtasks before taking the next ordinary task. A promise reaction is a microtask, so it normally runs before a timeout callback that was scheduled in the same turn.
 
 ---
 
@@ -308,7 +308,7 @@ The microtask runs sooner. A timeout is a normal task.
 
 **Cross-answer:**
 
-Never. At the very least, I log it with some context.
+I handle a failure based on what the operation means. If a save fails, I show a message and keep the user's changes available to retry. If I log it, I include the operation and a request ID so someone can find the cause.
 
 ---
 
@@ -322,7 +322,7 @@ Never. At the very least, I log it with some context.
 
 **Cross-answer:**
 
-It is nice for discipline. But signals plus new objects is the usual approach.
+Freezing can catch accidental changes during development, but an ordinary freeze is shallow. In an Angular app with signals, I usually update state by creating a new object or array. For example, adding an item with a new array gives the signal a clear change to report.
 
 ---
 
@@ -336,7 +336,7 @@ That is when A imports B, and B imports A. You can end up reading a `let` that i
 
 **Cross-answer:**
 
-It is erased at compile time. So types alone do not create a runtime cycle.
+An `import type` is removed when TypeScript produces JavaScript, so it does not load the other file at runtime. Two files can refer to each other's types that way. If both import and use each other's runtime values, a cycle can still exist.
 
 ---
 
@@ -378,7 +378,7 @@ Modules and classes are always strict. Assigning to an undeclared variable throw
 
 **Cross-answer:**
 
-Yes, because modules are strict. If I need the global, I use `window` on purpose.
+JavaScript modules run in strict mode. Assigning to an undeclared variable there throws a `ReferenceError`. I declare normal variables with `let` or `const`, and use `globalThis` explicitly when I intend to create or access shared global data.
 
 ---
 

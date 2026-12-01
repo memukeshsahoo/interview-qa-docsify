@@ -14,7 +14,7 @@ JavaScript is what the browser actually runs. TypeScript adds types on top, and 
 
 **Cross-answer:**
 
-No. After it compiles, it is just JS.
+The browser normally runs the JavaScript generated from TypeScript. TypeScript helps catch mistakes before that step. For example, it can flag a line that passes a number to a function that expects a name. The type information is generally removed from the code the browser runs.
 
 ---
 
@@ -74,7 +74,7 @@ The falsy values are `false`, `0`, `''`, `null`, `undefined` and `NaN`. An empty
 
 **Cross-answer:**
 
-It is true. So I check `arr.length` instead.
+An empty array is still treated as true in a condition. To check whether a shopping cart has anything in it, I check `items.length > 0`. If the value might be missing too, I handle that separately.
 
 ---
 
@@ -138,7 +138,7 @@ For a shallow copy I use `{ ...obj }`, but nested objects are still shared. For 
 
 **Cross-answer:**
 
-`const { password, ...safe } = user` — and then I never log `password`.
+I use `const { password, ...safe } = user` to make a shallow copy of the other fields. For logs or API responses, I prefer picking the specific fields I need. Otherwise a sensitive field added later could be included by accident.
 
 ---
 
@@ -180,7 +180,7 @@ I use a reviver in `JSON.parse`, or map the values afterwards. ISO strings do no
 
 **Cross-answer:**
 
-No, I throw an `Error` so I get a stack trace.
+JavaScript allows throwing a string, but I normally throw an `Error`. It carries a message and usually includes a stack trace showing where the failure happened. That gives the next developer more to work with than a message by itself.
 
 ---
 
@@ -276,13 +276,13 @@ I use duck typing: `typeof x?.then === 'function'`. It is not perfect, but it is
 
 **Answer:**
 
-`fn(...args)` works like `apply`. Rest is the same syntax in the definition: `function f(...args)`.
+Spread passes items from an array as separate arguments. For example, `Math.max(...scores)` passes each score to `Math.max`. Rest uses the same three dots in a function definition to collect extra arguments into an array, as in `function sum(...scores)`.
 
 **Cross-question:** Spread a string?
 
 **Cross-answer:**
 
-`[...'ab']` gives `['a','b']`. That can be surprising.
+`[...'ab']` gives `['a', 'b']` because a string can be read one character at a time by spread. That is useful when I want to inspect the characters. To keep the whole string as one item, I would write `['ab']`.
 
 ---
 
@@ -296,7 +296,7 @@ I use duck typing: `typeof x?.then === 'function'`. It is not perfect, but it is
 
 **Cross-answer:**
 
-It will not wait. I use `for...of` with `await` instead.
+`forEach` calls each callback and ignores the promise it returns, so code after the loop can run before the work finishes. I use `for...of` with `await` when tasks must finish in order, such as saving steps that depend on the previous result.
 
 ---
 
@@ -318,13 +318,13 @@ For normal UI it does not matter. Just be careful when building huge strings in 
 
 **Answer:**
 
-`parseInt('10px')` gives 10. `Number('10px')` gives `NaN`. With `parseInt`, always pass the radix: `parseInt(s, 10)`.
+`parseInt('10px', 10)` reads the starting integer and returns 10. `Number('10px')` checks the whole value and returns `NaN` because `px` is not part of a number. I use `Number` when a form field must contain a complete number and check separately for blank input.
 
 **Cross-question:** `parseInt('08')`?
 
 **Cross-answer:**
 
-I always pass 10, so the old octal rules cannot bite.
+The second argument is the number base. I pass 10 when I expect ordinary decimal digits, so the intention is clear and a prefix such as `0x` cannot switch the interpretation to hexadecimal. I still validate the full input if trailing characters should be rejected.
 
 ---
 
@@ -352,7 +352,7 @@ You get `undefined` until the line that assigns it. That is why `var` bugs are s
 
 **Cross-answer:**
 
-You get 10. That is wrong for something like page size. Use `??`.
+`0 || 10` gives 10 because JavaScript treats zero as false in a condition. If zero is meaningful, for example as the number of retries allowed, `0 ?? 10` keeps it. The fallback with `??` applies only to `null` or `undefined`.
 
 ---
 
@@ -366,7 +366,7 @@ There is one call stack. Slow I/O is handed off to the browser or runtime. When 
 
 **Cross-answer:**
 
-No. It just schedules the rest of the function to run later.
+`await` pauses the rest of the current async function until its promise settles. Other work can continue while it waits. For example, the browser can still respond to a click while a request is waiting for a reply.
 
 
 ---

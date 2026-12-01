@@ -27,7 +27,7 @@ We exported 10,000 incident comments into one text file using `s += comment`, an
 
 **Cross-answer:**
 
-`$"{id}:{status}"` is fine there. The loop is the real problem.
+For two values, a format such as `$"{id}:{status}"` is easy to read and fine in ordinary use. The expensive part is repeatedly adding to an ever-growing string in a loop. I would change the loop first.
 
 ---
 
@@ -90,7 +90,7 @@ You get the classic deadlock less often than in old ASP.NET, but thread-pool sta
 
 **Answer:**
 
-`lock` does not work with async code. I use `SemaphoreSlim.WaitAsync()` instead.
+C# does not allow `await` inside a `lock` block. I use a one-slot `SemaphoreSlim` so another caller can wait asynchronously, and I release the slot in `finally`. If the aim is one refresh for several callers, I also check whether the first caller already refreshed the token before making another request.
 
 **Example:**
 
@@ -127,7 +127,7 @@ Never. Someone else can lock on your object too. Use a private `object` or a `Se
 
 **Answer:**
 
-`IsVip` is your own C# method. EF cannot turn it into SQL.
+EF Core sends the filter to the database as SQL. It cannot translate an ordinary C# helper like `IsVip` unless I explicitly map it to something the database understands. If VIP means an active account with a certain membership level, I can put those two checks directly in the query.
 
 **Example:**
 
@@ -148,7 +148,7 @@ Our “VIP customers” query used a method that checked three flags in C#. EF t
 
 **Cross-answer:**
 
-Only after SQL has already cut down the rows. Don’t load the whole table.
+I first narrow the results in the database, for example to active users in one organization. If a rule still needs C# code and the remaining set is small, I can load that set and apply the rule in memory. Loading an entire table for that check can use much more memory and network time.
 
 ---
 
@@ -172,7 +172,7 @@ An in-memory “open sockets” counter on a SignalR host came out too low under
 
 **Cross-answer:**
 
-Use `ConcurrentDictionary`, or one lock. Don’t update a normal `Dictionary` from many threads.
+For concurrent updates to individual keys, I use `ConcurrentDictionary` and methods such as `AddOrUpdate`. If a rule covers multiple keys, I may need one private lock around the whole change. An ordinary dictionary needs coordination for reads and writes that happen concurrently.
 
 ---
 
@@ -199,7 +199,7 @@ We had a cache of “already notified users” keyed by a mutable `User` object.
 
 **Cross-answer:**
 
-Fine, as long as you don’t change the properties that make up equality.
+A dictionary uses the parts of a key that determine equality to decide where to look for it. If I change the customer ID in a key after inserting it, a later lookup may fail. I use an immutable key or keep the fields used for equality unchanged.
 
 ---
 
@@ -323,7 +323,9 @@ No. It still makes threads take turns **on that machine**. It just does not repl
 
 **Cross-question:** First thing you change?
 
-**Cross-answer:** Nothing blindly. I measure first.
+**Cross-answer:**
+
+I reproduce the slow request and measure where the time goes before I change anything. If a database call takes most of the time, I look at that query first. If the request spends its time building a response instead, a database fix will have little effect.
 
 ### Q13. Two requests can update the same wallet at the same time. What do you do?
 **Answer:** I don’t rely only on an in-memory lock, because there may be more than one API server. I use a database transaction with the right concurrency control, plus a unique or idempotency rule where needed.

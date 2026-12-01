@@ -101,7 +101,7 @@ A comment in tenant A showed up on tenant B’s board because the code used `Cli
 
 **Cross-answer:**
 
-We keep one connection per token/tenant. Switching tenant means getting a new token and reconnecting.
+In this design, a connection is tied to the tenant named in its authenticated session. When the user switches tenants, the app closes the old connection, gets a token for the new tenant, and connects again. The server checks that the user belongs to the new tenant before sending its updates.
 
 ---
 

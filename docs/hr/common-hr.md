@@ -24,9 +24,9 @@ Say 2–3 facts you actually checked: product, customers, recent news. If you di
 
 **Answer:**
 
-Talk about what you want next, not what you hate.
+Explain what you learned in your current role and what you want to do more of in your next one.
 
-> I have learned a lot there. I want a bigger slice of backend design and a team that ships this stack at a larger scale. It is a pull toward this role, not a push away from people.
+> I've learned a lot in my current role by building features from the database through to the web page. I'd like to take more responsibility for how the server side is designed, including how it handles more users and stays reliable as it grows. That's what drew me to this role.
 
 **Cross-question:** If we called your manager, what would they say?
 
@@ -48,7 +48,7 @@ Be exact. Do not promise a date you cannot keep.
 
 **Cross-answer:**
 
-> I can ask. But I will not promise an earlier date if it hurts my current handover. I would rather start a week later and arrive clean.
+> I can ask my current employer if an earlier date is possible. I'll confirm once we've agreed on the handover. In the meantime, [date] is the start date you can plan around.
 
 ---
 
@@ -90,7 +90,7 @@ Honest and calm.
 
 **Answer:**
 
-> I like small, clear tickets and talking early if something is blocked. I write what I changed in the pull request so review is easy. I am fine pairing on a hard bug. I do not like throwing work over the wall with no context.
+> I make sure we agree on what each task needs to deliver. If I'm waiting on something, I tell the team early so we can adjust. When I ask someone to review a change, I explain why I made it and how I checked it. For a difficult bug, sitting down with a teammate can help us test ideas faster.
 
 **Cross-question:** What if a teammate is slow or messy?
 
@@ -118,7 +118,7 @@ Honest and calm.
 
 **Answer:**
 
-> User-facing broken things first, then security, then the feature we promised this sprint, then polish. If two things are “P1”, I ask the product owner. I do not silently pick my favourite task.
+> I look at who is affected, how serious the impact is, and how quickly it could get worse. An issue exposing customer information can be more urgent than a visible layout bug. When two things are urgent, I explain the impact to the people responsible for the product and agree with them on what to tackle first.
 
 **Cross-question:** What if product and tech disagree?
 

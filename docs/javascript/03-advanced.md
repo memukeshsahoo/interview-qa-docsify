@@ -42,7 +42,7 @@ The idea is the same: a call stack, microtasks and tasks. The browser also paint
 
 **Cross-answer:**
 
-`rAF` follows the screen's frames and slows down in background tabs. Timers drift.
+I use `requestAnimationFrame` for visual changes because it runs before the browser paints a frame. A timer aims for a delay and can run late when the browser is busy. For a moving progress indicator, frame callbacks let me update its position at the right time for each paint.
 
 ---
 
@@ -56,7 +56,7 @@ Workers are extra threads, but with **no DOM** access. They talk to the main thr
 
 **Cross-answer:**
 
-Not components. Maybe pure TS logic. The UI stays on the main thread.
+A web worker can do work such as sorting a large data set without tying up the page. An Angular component that updates the page still runs on the main thread. I send data to the worker and let the component show the result when it comes back.
 
 ---
 
@@ -98,7 +98,7 @@ It is a reference that does not keep the object alive. Finalizers run “sometim
 
 **Cross-answer:**
 
-No. You cannot know when GC will run. You still need a max size.
+A weak reference can stop giving me a value when the garbage collector frees it. I cannot predict when that will happen. For a cache with a known limit, I set a maximum size or an expiry time and handle a missing value by loading it again.
 
 ---
 
@@ -112,7 +112,7 @@ Most engines do not guarantee that a tail call clears the stack. So deep recursi
 
 **Cross-answer:**
 
-For a small tree, recursion is fine. For a huge one, I go iterative.
+Recursion can be clear for a small tree. If the data can contain thousands of nested levels, I use a loop and my own stack or queue. That avoids running out of space for function calls on a deeply nested input.
 
 ---
 
@@ -142,7 +142,7 @@ It runs a string as code. That opens the door to XSS, and it is slower. CSP ofte
 
 **Cross-answer:**
 
-Use an allow-list. Never `eval('obj.' + key)`.
+I can read a property with `object[key]`. If the key comes from a user, I first check it against the fields the user is allowed to choose. For a sort menu, that could be `name` and `createdAt`, without turning input into executable code.
 
 ---
 
@@ -156,7 +156,7 @@ Methods live on the prototype, so they are shared. Arrow fields are created per 
 
 **Cross-answer:**
 
-It can lose `this`. Use an arrow or bind.
+Passing `this.method` by itself can lose the object that supplied `this`. If the method uses that object, I pass a wrapper such as `() => this.method()` or bind the method once. That keeps the call attached to the right instance.
 
 ---
 
@@ -170,7 +170,7 @@ JS numbers are doubles, so `long` ids can lose precision. The API should send bi
 
 **Cross-answer:**
 
-It is not exactly `0.3`. So never compare money with `===` on floats.
+JavaScript's ordinary numbers store many decimal fractions approximately. For example, `0.1 + 0.2` gives `0.30000000000000004`. For money, I use whole minor units such as cents, within the safe integer range, or an appropriate decimal type or library.
 
 ---
 
@@ -198,7 +198,7 @@ Things that failed silently now throw. `this` is undefined in a plain call. Dupl
 
 **Cross-answer:**
 
-Modules are already strict. The pragma is not needed.
+Modules are already strict. For example, assigning to a variable that was never declared throws an error even if the module has no `'use strict'` line. The line is mainly useful for older scripts that are not modules.
 
 ---
 
@@ -212,7 +212,7 @@ SharedArrayBuffer plus Atomics is for real threads. It is rare in Angular CRUD a
 
 **Cross-answer:**
 
-Workers do not share objects unless you use shared buffers. You pass clones or transfers.
+Workers normally exchange messages. Those messages can copy a value or transfer ownership of a buffer. Workers only see the same memory if they explicitly share something like a `SharedArrayBuffer`, which is where tools such as `Atomics` become relevant.
 
 ---
 
@@ -248,13 +248,13 @@ That is when you read layout, write to the DOM, read layout, write… in a loop.
 
 **Answer:**
 
-Do not use it. It makes scope unclear and kills optimizations.
+`with` makes bare names inside a block resolve against an object or surrounding code. A reader may have trouble telling which value is being changed. It is also disallowed in strict mode, so I write the object name explicitly.
 
 **Cross-question:** Still in some old code?
 
 **Cross-answer:**
 
-I rewrite it when I touch that file.
+When maintaining older code that uses `with`, I first check what every name in the block actually refers to. Then I make those references explicit and test the behavior. That avoids accidentally changing a local variable when the original code updated a property.
 
 ---
 
@@ -324,7 +324,7 @@ I use a sanitizer library with an allow-list of tags and no scripts, plus Angula
 
 **Cross-answer:**
 
-No.
+Assigning user-provided HTML straight to `innerHTML` lets the browser interpret it as markup. For plain comments, I use text rendering. If the app needs rich text, I sanitize it with a trusted library and allow only the markup the feature needs.
 
 ---
 
@@ -338,7 +338,7 @@ No.
 
 **Cross-answer:**
 
-I sample. I do not `console.log` every request in a hot path.
+I collect a small sample of timing data and aggregate it so I can spot slow requests without writing a log entry for every one. For example, a chart of the slowest few percent of page loads can reveal a problem that the average hides.
 
 ---
 

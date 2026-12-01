@@ -28,7 +28,7 @@ I would not return everything by default. I would add pagination, filtering and 
 
 **Cross-answer:**
 
-That just hides the problem. Large responses still use up database, memory and network resources.
+A larger timeout gives a slow request longer to finish while it keeps using database time, server memory, and network capacity. I return a page of results for normal browsing. If the user really needs all 10,000 rows, a separate export can handle that workload.
 
 ---
 
@@ -70,7 +70,7 @@ Normally I don't make the HTTP request depend on the email going out. Instead, I
 
 **Cross-answer:**
 
-Then the email can be sent even if the database transaction later rolls back.
+The email can go out even if the database change fails afterward. For example, a customer might receive a booking confirmation for a booking that was never saved. Saving the booking and a pending email record together prevents that mismatch.
 
 ---
 
@@ -84,7 +84,7 @@ I never rely on the ID being hard to guess. I load the resource and check owners
 
 **Cross-answer:**
 
-No. A random ID is not an authorization check.
+A random ID helps prevent guessing. The server still has to check whether the signed-in user or their organization can see the record. A link can be shared accidentally, and possessing it should never grant access by itself.
 
 ---
 
@@ -112,7 +112,7 @@ I accept a CancellationToken and pass it down to EF and to external async calls.
 
 **Cross-answer:**
 
-No. Cancellation is normal, expected control flow. I don't treat it like an application failure.
+If the client closes the page or cancels a search, I stop work when I can and treat that as an expected cancellation. If an internal deadline expires, I record it separately so the team can tell the difference between a user leaving and a dependency taking too long.
 
 ---
 
@@ -140,7 +140,7 @@ Production has different data volume, indexes, statistics, hardware and concurre
 
 **Cross-answer:**
 
-No. An index helps specific access patterns, and it also adds write and storage cost.
+An index helps with particular searches or sorts. For example, an index on customer ID can help find one customer's orders. Every extra index takes space and has to be updated when records change, so I use the queries and their plans to decide which ones are worth it.
 
 ---
 
@@ -182,7 +182,7 @@ The database has to enforce the concurrency rule. Depending on the operation, I 
 
 **Cross-answer:**
 
-It only coordinates threads inside one application process. It cannot coordinate two separate servers.
+A C# lock only coordinates work inside one running process. Two copies of the app on different servers each have their own lock. For a shared rule such as one payment per order, I enforce the rule where both servers meet, typically in the database.
 
 ---
 
@@ -210,4 +210,4 @@ I check a few things. Do filtering and projection happen in SQL? Does the query 
 
 **Cross-answer:**
 
-Calling ToListAsync too early and then doing filtering, sorting or pagination in memory.
+Calling `ToListAsync` too early brings all matching rows into the app before it filters or sorts them. I keep those operations in the EF query until the end. For example, the database should select the latest 20 orders before sending rows back.

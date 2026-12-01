@@ -58,7 +58,7 @@ Angular validation is for quick feedback to the user. The API is the real gate. 
 
 **Cross-answer:**
 
-No. Anyone can call the API directly with Postman.
+A disabled button helps users avoid a mistake while filling out the form. The server still needs to check each request because a request can reach it without using the form. For example, the booking API should reject an empty date even if Angular already prevents it.
 
 ---
 
@@ -100,7 +100,7 @@ If the data is large or sensitive, filtering happens in the API. Angular can fil
 
 **Cross-answer:**
 
-Never. That's not security.
+The server should only return records the current organization is allowed to see. Filtering an already downloaded list in Angular only changes what appears on the screen. It cannot protect information that the browser has already received.
 
 ---
 
@@ -114,7 +114,7 @@ On the API, I return ProblemDetails and no stack traces. In Angular, an intercep
 
 **Cross-answer:**
 
-No.
+I show a message that tells the user what they can do, such as “We couldn't save your changes. Please try again.” I keep the SQL error in protected server logs and link it to the request with a reference ID so the team can investigate.
 
 ---
 
@@ -198,7 +198,7 @@ Those are different origins, so the API has to allow `localhost:4200` in dev. A 
 
 **Cross-answer:**
 
-Not with credentials. I list the real origins.
+For cross-origin requests that include credentials such as cookies, the server must allow the specific origin. In development that might be the Angular app on port 4200. In production I configure the actual front-end address.
 
 ---
 
@@ -212,7 +212,7 @@ Git gets the code, non-secret config keys, and example values. User secrets hold
 
 **Cross-answer:**
 
-No.
+I keep an example value or an empty setting in `appsettings.json` and supply the real password through a protected configuration source. If a real password has already been committed, I rotate it because it can still be in Git history after the current file is edited.
 
 ---
 
@@ -240,7 +240,7 @@ I store the raw text (or sanitized text if the product needs HTML), and I encode
 
 **Cross-answer:**
 
-I render it with a sanitizer. No raw HTML from the user.
+I render Markdown with raw HTML disabled where possible and sanitize the resulting HTML with a trusted library before displaying it. For a comment box, I might allow links and bold text while removing elements and attributes that can run code.
 
 ---
 
@@ -268,7 +268,7 @@ The flag lives in config or a small table. The API can hide endpoints and Angula
 
 **Cross-answer:**
 
-Users can flip it in DevTools. The API has to refuse the call.
+The browser flag can hide or show a button, which is useful for the interface. The API still needs to enforce whether the user can use the feature. For example, a disabled export must be rejected by the export endpoint as well.
 
 ---
 
@@ -296,7 +296,7 @@ C# and .NET are the kitchen. Angular is the dining room. JavaScript is the langu
 
 **Cross-answer:**
 
-It's the plate we send out, not the whole pantry shelf.
+A DTO is the set of fields the API chooses to send or receive. An order summary might include the order number, date, and total. The database record may also contain internal notes and payment references that the customer never needs to see.
 
 ---
 
@@ -330,7 +330,7 @@ One date format in the contract, a shared example in the API docs, and a test th
 
 **Cross-answer:**
 
-Don't log tokens, and don't put secrets in the Angular bundle.
+I keep credentials out of logs and off the browser. For example, I log a request ID when a payment fails and keep the payment provider secret on the server. The browser only needs the information required to complete the user's step.
 
 ---
 

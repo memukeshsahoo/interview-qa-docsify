@@ -35,7 +35,9 @@ False
 
 **Cross-question:** `ReferenceEquals(a, c)`?
 
-**Cross-answer:** False.
+**Cross-answer:**
+
+It returns `false`. Both strings contain the same text, but `c` was created as a separate string object. `ReferenceEquals` asks whether both variables point to the very same object.
 
 ---
 
@@ -62,7 +64,9 @@ True
 
 **Cross-question:** `object.Equals(x, x)`?
 
-**Cross-answer:** True (value Equals).
+**Cross-answer:**
+
+It returns `true`. Passing the integer twice can create two separate boxed objects, but `object.Equals` uses the integer's value comparison. Both boxes contain the number 1.
 
 ---
 
@@ -90,7 +94,9 @@ Console.WriteLine(a);
 
 **Cross-question:** `in` parameter?
 
-**Cross-answer:** Read-only by-ref. You cannot `n++`.
+**Cross-answer:**
+
+An `in` parameter lets the method read the caller's value by reference. The method cannot assign a new value through that parameter, so `n++` fails to compile.
 
 ---
 
@@ -118,7 +124,9 @@ The query does not run until `ToList`. Two enumerations means two runs. `Range(1
 
 **Cross-question:** `Count()` then `ToList()` on EF?
 
-**Cross-answer:** Two SQL statements unless you cache the list.
+**Cross-answer:**
+
+On an EF query, `Count()` asks the database for a count and `ToList()` makes a separate request for the rows. If I already need all the rows and have loaded them into a list, I can read the list's `Count` without another query.
 
 ---
 
@@ -144,7 +152,9 @@ It still returns a `Task`. The compiler warns you, and you get an extra state ma
 
 **Cross-question:** `async void`?
 
-**Cross-answer:** You cannot call `.Result` on it, and exceptions are nasty. I avoid it.
+**Cross-answer:**
+
+An `async void` method gives the caller no task to wait for. The caller also cannot catch a later failure by awaiting the method. I return `Task` for ordinary async methods and reserve `async void` for event handlers that require it.
 
 ---
 
@@ -164,7 +174,9 @@ Console.WriteLine(s);
 
 **Cross-question:** Does `+=` mutate?
 
-**Cross-answer:** No. It just points the variable at a new string.
+**Cross-answer:**
+
+`+=` builds a new string and assigns it back to the variable. If another variable pointed to the old string, it still sees the old text. A `StringBuilder` changes its own contents when I call `Append`.
 
 ---
 
@@ -185,7 +197,9 @@ Console.WriteLine(A.C + A.R);
 
 **Cross-question:** Can `R` be 2 after static ctor?
 
-**Cross-answer:** Yes, if the static constructor sets it. `const` cannot.
+**Cross-answer:**
+
+Yes, if `R` is a static readonly field. Its static constructor can set it to 2 when the type is initialized. A `const` value has to be decided during compilation and cannot be reassigned by a constructor.
 
 ---
 
@@ -210,7 +224,9 @@ y.P();
 
 **Cross-question:** `((E)y).P()`?
 
-**Cross-answer:** `E`
+**Cross-answer:**
+
+It prints `E`. The cast makes the expression an `E`, so C# chooses the method that `E` declared with `new`. When the expression has the base type, the call follows the base type's virtual method instead.
 
 ---
 
@@ -233,7 +249,9 @@ Console.Write(F());
 
 **Cross-question:** Exception in `finally`?
 
-**Cross-answer:** It can hide the original exception. Keep `finally` simple.
+**Cross-answer:**
+
+If the `try` block is already throwing an exception, a second exception from `finally` can replace it. That leaves the caller seeing the cleanup failure and losing the original reason the operation failed.
 
 ---
 
@@ -257,7 +275,9 @@ False
 
 **Cross-question:** `int b = (int)a` when `a` is null?
 
-**Cross-answer:** Throws `InvalidOperationException`.
+**Cross-answer:**
+
+It throws `InvalidOperationException` because the nullable integer has no value to turn into an `int`. I check for a value first, or use a fallback such as `a ?? 0` when zero makes sense.
 
 ---
 
@@ -277,7 +297,9 @@ It compiles, but it is **dangerous**. An interned string is shared, so another l
 
 **Cross-question:** `lock (this)`?
 
-**Cross-answer:** Also bad. Code outside your class can lock your instance.
+**Cross-answer:**
+
+Other code can hold a reference to the same object and lock it too. That can make my method wait on code I do not control. I use a private lock object so the class owns its own coordination.
 
 ---
 
@@ -296,7 +318,9 @@ catch (ArrayTypeMismatchException) { Console.Write("fail"); }
 
 **Cross-question:** `List<string>` to `List<object>`?
 
-**Cross-answer:** It does not compile. Generics are safer here.
+**Cross-answer:**
+
+`List<string>` cannot be assigned to `List<object>`. If that assignment were allowed, someone could add a number through the second reference and break the first list's promise that it contains strings. For reading, `IEnumerable<object>` can represent a sequence of strings.
 
 ---
 
@@ -393,7 +417,7 @@ It works, but you only moved blocking work onto the thread pool. The method look
 
 **Cross-answer:**
 
-Don't. I `await CreateOrderAsync()` in the action. `.Result` can stall the thread pool.
+I await the operation in the controller action. Calling `.Result` holds a request thread until the work finishes. If the library call is synchronous and runs through `Task.Run`, that also occupies a worker thread, so I look for a genuinely asynchronous library method.
 
 
 ---
@@ -409,7 +433,7 @@ Console.WriteLine(query.First());
 ```
 **Answer:** `5`.
 
-**Why:** `Where` is deferred. The array is changed before enumeration, so the query sees the new value.
+**Why:** `Where` describes which numbers to keep, but it does not read the array yet. Before `First()` asks it to start, the code changes the second item from 2 to 5. The first number greater than 1 is therefore 5.
 
 ### Q17. What is printed?
 ```csharp
@@ -425,7 +449,7 @@ Console.WriteLine(a);
 11
 ```
 
-**Why:** `int` is a value type. Assigning it copies the value.
+**Why:** Assigning `x` to `a` copies the number 10. The two variables can then change independently. `a++` adds one to `a`, so `x` stays at 10 and `a` becomes 11.
 
 ### Q18. What is printed?
 ```csharp
@@ -436,4 +460,4 @@ Console.WriteLine(string.Join(",", result));
 ```
 **Answer:** `2,4,6`.
 
-**Why:** Each async lambda returns a Task, and `WhenAll` waits for all of them before returning the results.
+**Why:** Each task doubles one input number. `Task.WhenAll` waits for every task and returns the results in the order the tasks were supplied, even if they finish in a different order. Joining those numbers with commas gives `2,4,6`.

@@ -130,7 +130,7 @@ They write C# for you at compile time — for example for JSON, logging, and DI.
 
 **Cross-answer:**
 
-Reflection is flexible but slower. Generators are rigid but fast.
+Reflection inspects types while the app is running. It is useful when the types are only known at runtime, such as in a plug-in loader. A source generator creates code during the build, so work such as figuring out how to write a known type as JSON can be prepared ahead of time.
 
 ---
 
@@ -172,7 +172,7 @@ A switch is fine for a closed set of types. A visitor is for when you keep addin
 
 **Cross-answer:**
 
-Nice syntax for lists and spans. Same idea as collection initializers, just shorter.
+Collection expressions give arrays, lists, and spans a common way to write their initial items. For example, `int[] scores = [1, 2, 3];` creates an array. The type on the left tells the compiler what kind of collection to create.
 
 ---
 
@@ -256,7 +256,7 @@ It is a “do not reorder this” fence for the CPU and the compiler. You almost
 
 **Cross-answer:**
 
-No. Use the higher-level tools.
+In a web app, I use higher-level tools such as `lock`, `Interlocked`, or a thread-safe collection. They handle the ordering guarantees along with the operation I care about. For example, `Interlocked.Increment` updates a shared counter safely with one call.
 
 ---
 
@@ -373,7 +373,9 @@ Usually no. `DbContext` is not thread-safe. And you can hammer the database and 
 
 **Cross-question:** Would you use it for 10,000 database writes?
 
-**Cross-answer:** No. I would control how many run at once so I don’t overwhelm the database.
+**Cross-answer:**
+
+I limit how many writes can run at once. Sending 10,000 writes together can exhaust the connection pool and slow down other requests. Depending on the job, I can write in batches or use a small number of workers with their own database contexts.
 
 ### Q28. When is `ValueTask` actually worth using?
 **Answer:** When a method very often completes synchronously and the allocation matters. Otherwise I prefer `Task`, because it is simpler and easier to compose.

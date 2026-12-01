@@ -34,7 +34,7 @@ A hot Observable is already running, like a `Subject`. `shareReplay(1)` lets sev
 
 **Cross-answer:**
 
-That happens when you subscribe in code and also use the `async` pipe. Pick one.
+Angular HTTP observables normally start a new request for each subscription. If I subscribe in the component and also use the `async` pipe on the same observable, I may fetch the same orders twice. I let the template subscribe once or deliberately share the result when several consumers need it.
 
 ---
 
@@ -56,7 +56,7 @@ That happens when you subscribe in code and also use the `async` pipe. Pick one.
 
 **Cross-answer:**
 
-`switchMap`. An old, slow search should not overwrite the result of a newer one.
+I use `switchMap` for a live search. When someone types a new search, it stops listening to the previous request. That way, a slow reply for “car” cannot replace the newer results for “car rental.”
 
 ---
 
@@ -74,7 +74,7 @@ I keep the subject private and expose `asObservable()` or a signal.
 
 **Cross-answer:**
 
-It replays the last N values to new subscribers.
+`ReplaySubject` can give a new subscriber values that were sent before it joined. For instance, with a buffer of two, a status panel that opens late can immediately show the two most recent updates. I limit the buffer so it keeps only the history the screen needs.
 
 ---
 
@@ -134,7 +134,7 @@ It is a function that returns an Observable of errors, or null if valid. A typic
 
 **Cross-answer:**
 
-That means the async validator never completed. The Observable has to complete or error.
+A field can stay pending when its async validator never finishes. I check that the validator returns a promise that settles or an observable that emits a validation result and completes. In an email availability check, I also handle server errors so the user gets a clear outcome.
 
 ---
 
@@ -148,7 +148,7 @@ If I do `user.name = 'A'` and `user` is still the same object, OnPush may not up
 
 **Cross-answer:**
 
-That is a good default for lists. Signals tell Angular exactly what changed.
+Signals and `OnPush` can work well together on a list. When a signal read by the template changes, Angular knows that view needs to be checked. I still track rows by a stable ID so unchanged rows can be reused.
 
 ---
 
@@ -162,7 +162,7 @@ If two requests get a 401 at the same time, they should not start two refresh ca
 
 **Cross-answer:**
 
-No. Only to calls going to my own API origin.
+I attach the token only to requests for the API that is meant to receive it. A request to an image host, analytics service, or partner API should leave without my app's token. I compare the request's origin against the configured API origin.
 
 ---
 
@@ -246,7 +246,7 @@ For a save button, `exhaustMap`, so a double click does not fire two saves. For 
 
 **Cross-answer:**
 
-You get two overlapping saves racing each other. That is usually wrong.
+With `mergeMap`, both saves can run at once. A slower save might finish last and overwrite a newer change. For a button that should save once per click sequence, I use `exhaustMap` to ignore another click while the first save is running.
 
 ---
 
@@ -330,7 +330,7 @@ A pure pipe runs only when the input reference changes. An impure pipe runs very
 
 **Cross-answer:**
 
-That is bad, because it mutates the input. Return a new array instead.
+`sort()` changes the original array. If that array came from a parent component, other screens using it can suddenly see a different order. I sort a copy with `[...items].sort(compareItems)` or use `toSorted()` where supported.
 
 ---
 
@@ -344,7 +344,7 @@ With `takeUntilDestroyed`, the async pipe, or `switchMap` from the route. If I `
 
 **Cross-answer:**
 
-A `subscribe` in `ngOnInit` with no teardown. I look for that in code reviews.
+I look for subscriptions to long-lived streams, such as a service that keeps sending updates after a screen closes. Without cleanup, opening the screen again can leave two listeners running. The `async` pipe or `takeUntilDestroyed` can tie the subscription to the screen's lifetime.
 
 ---
 

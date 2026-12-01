@@ -54,7 +54,7 @@ It means someone reaches an object just by knowing or changing its id. Knowing i
 
 **Cross-answer:**
 
-They are harder to guess. But they are **not** permission.
+A random ID makes it harder to guess which records exist. The server still needs to check that the signed-in user can access the requested record. For example, knowing an order's ID should never grant access to another customer's order.
 
 ---
 
@@ -152,7 +152,7 @@ Cookies and some tokens are encrypted with a key ring. All servers must share th
 
 **Cross-answer:**
 
-No. The keys are secrets.
+I keep signing keys in a protected place such as a secret manager with restricted access. A source repository or browser bundle can be copied, so it is the wrong place for private signing material. If a private key is exposed, I rotate it.
 
 ---
 
@@ -194,7 +194,7 @@ JIT compiles the code at run time. AOT compiles it ahead of time. That gives fas
 
 **Cross-answer:**
 
-Dynamic `Assembly.Load`, some JSON code that doesn't use source generation, and emit.
+Native AOT works best when the compiler can see what the app will need during the build. Loading assemblies dynamically, generating code at runtime, or relying on reflection-heavy JSON serialization can cause problems. For known JSON types, source generation can prepare that code during the build.
 
 ---
 
@@ -236,7 +236,7 @@ REST is easy for browsers. gRPC is fast for service-to-service calls and uses pr
 
 **Cross-answer:**
 
-Usually no. Browser tools, file handling, and HTTP status codes still fit REST/JSON better.
+I keep REST and JSON where browser tools, file downloads, and an existing public API work well. I consider gRPC for service-to-service calls when both sides can use the same contract and benefit from features such as streaming. The choice depends on the callers.
 
 ---
 
@@ -250,7 +250,7 @@ It's when a singleton holds on to a scoped service. That scoped service then bec
 
 **Cross-answer:**
 
-I inject `IServiceScopeFactory`, create a scope for each operation, and dispose it when done.
+A background worker can use `IServiceScopeFactory` to open a scope for each job. It gets a fresh scoped service, such as a database context, and disposes the scope when the job is done. That keeps a long-running worker from holding on to a database context across jobs.
 
 ---
 
@@ -278,7 +278,7 @@ No tokens in URLs. No connection strings in 500 responses. The exception middlew
 
 **Cross-answer:**
 
-The developer exception page is for local only. Production uses ProblemDetails without stack traces.
+Locally, the developer exception page can show the details I need to debug. In production, I send a short `ProblemDetails` response with a reference ID when available. I keep the stack trace in protected server logs so it can help the team without exposing internal details.
 
 ---
 
@@ -292,7 +292,7 @@ Large models take time to load at startup. Compiled models help with that. I bri
 
 **Cross-answer:**
 
-No. Indexes are a database thing. It's a different problem.
+An index helps the database find rows more efficiently, such as orders for one customer. A compiled EF query reduces some work in the application before the SQL is sent. If the database is scanning a large table, compiling the EF query will not fix that scan.
 
 ---
 
@@ -362,7 +362,7 @@ I set up two users in two tenants. User Aâ€™s token must not be able to read Bâ€
 
 **Cross-answer:**
 
-No. Someone will forget to check on the next feature. Tests stay.
+I keep checks that run automatically. For example, a test can sign in as a user from one tenant and verify that the API denies access to a record from another. That catches mistakes when someone adds or changes an endpoint later.
 
 ---
 
@@ -404,7 +404,7 @@ Serilog request logging is good as it is: method, path, status, time. I would tu
 
 **Cross-answer:**
 
-Never. I log the user id and the path. Tokens and passwords stay out.
+I keep tokens and passwords out of logs because anyone with a valid token may be able to act as that user. I log a request ID, the route name, and a user ID when appropriate. Those details let me investigate a problem without recording credentials.
 
 ---
 

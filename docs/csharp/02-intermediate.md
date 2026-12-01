@@ -36,7 +36,7 @@ An **abstract class** can hold shared code and fields. A class can have only one
 
 **Cross-answer:**
 
-Interfaces do not have instance fields. Abstract classes can have constructors and real state.
+An interface describes what an implementing type can do, such as sending a notification. It cannot have instance fields or an instance constructor. An abstract base class can hold shared state and use a constructor to set it up, such as giving every payment provider the same settings.
 
 ---
 
@@ -82,7 +82,7 @@ EF often cannot turn it into SQL and throws. Keep the filter simple, or filter i
 
 **Cross-answer:**
 
-`ToList`, `ToArray`, `First`, `Any`, `Count`, `Sum`. On EF, they send the SQL right away.
+Methods such as `ToList`, `First`, `Any`, and `Count` ask for a result immediately. On an EF Core query, that normally means a database request. For example, `AnyAsync` checks whether a matching order exists without loading the full list.
 
 ---
 
@@ -128,7 +128,7 @@ A **Task** is a piece of work. While it waits on I/O it may use **no** thread.
 
 **Cross-answer:**
 
-No. It uses a timer. `Thread.Sleep` is the one that blocks.
+`Task.Delay` sets a timer. If the delay is still running, `await` lets the thread do other work and resumes the method after the timer finishes. `Thread.Sleep` keeps the current thread occupied for the whole second.
 
 ---
 
@@ -170,7 +170,7 @@ No. That burns through sockets. Use `IHttpClientFactory` and inject `HttpClient`
 
 **Cross-answer:**
 
-An auto-property is fine until you need extra logic.
+An auto-property is enough for a value such as a display name when it needs no extra handling. A backing field gives me a place to store the value when the property must do something before saving it, such as checking that a quantity is zero or greater.
 
 ---
 
@@ -200,7 +200,7 @@ No. They are just static methods with nicer syntax. If the type already has the 
 
 **Cross-answer:**
 
-No.
+`var` has the same runtime behavior as writing the type explicitly. In `var total = 10;`, the compiler knows `total` is an `int`. With `dynamic`, some checks are postponed until the code runs, so an invalid operation can fail later.
 
 ---
 
@@ -228,7 +228,7 @@ Records generate value equality and a matching hash from the main data. Still: d
 
 **Cross-answer:**
 
-No. Use `SemaphoreSlim.WaitAsync()` for async.
+C# does not allow `await` inside `lock`. If I need one operation at a time while waiting for asynchronous work, I can use a `SemaphoreSlim` with one slot. I wait with `WaitAsync()` and release it in a `finally` block.
 
 ---
 
@@ -242,7 +242,7 @@ They are like stickers on code: `[HttpGet]`, `[Required]`, `[Authorize]`. They d
 
 **Cross-answer:**
 
-`[Obsolete]` warns callers first. Deleting is a breaking change.
+`[Obsolete]` gives callers time to switch to a replacement while the old method still exists. I include the replacement in the message. Deleting the method right away can break any project that still calls it.
 
 ---
 
@@ -264,7 +264,7 @@ The generated file can be replaced, and your extra code stays safe in the other 
 
 **Answer:**
 
-`nameof(user.Email)` stays correct after rename. `$"Hello {name}"` is interpolation.
+`nameof(user.Email)` gives the string `"Email"` and stays in sync when the property is renamed with refactoring tools. With interpolation, `$"Hello {name}"` inserts the current value of `name` into a string. The first is useful for naming a field in an error and the second for showing a message.
 
 **Cross-question:** Can I store a `Span<T>` on a class?
 
@@ -278,7 +278,7 @@ No. `Span<T>` is a `ref struct` and lives on the stack. Use `Memory<T>` for fiel
 
 **Answer:**
 
-A short function: `x => x.IsActive`. Used a lot in LINQ and tests.
+A lambda is a short function written where I need it. For example, `users.Where(user => user.IsActive)` keeps each user whose `IsActive` value is true. I use it when the rule is short enough to read directly in the call.
 
 **Cross-question:** Closure in a loop?
 
@@ -312,7 +312,7 @@ I can treat a list of strings as a sequence of objects **if I only read**. I can
 
 **Cross-answer:**
 
-`out T` = producer (covariance). `in T` = consumer (contravariance).
+`out T` means the interface can give values of type `T` to its caller. That lets me read strings from an `IEnumerable<string>` as objects. `in T` means the interface can take values of type `T`, so a handler that accepts any object can also handle a string.
 
 ---
 
@@ -326,7 +326,7 @@ I can treat a list of strings as a sequence of objects **if I only read**. I can
 
 **Cross-answer:**
 
-I rarely deep-copy whole graphs. I map to a new DTO instead.
+A deep copy creates new objects for the pieces that can change. Copying a list of addresses alone still leaves both lists pointing to the same address objects. If I only need the city and postcode for a response, I usually copy those fields into a new result instead of cloning the whole model.
 
 ---
 
@@ -394,4 +394,6 @@ Interned strings are shared. Two parts of the app could lock the same string by 
 
 **Cross-question:** Is ConcurrentDictionary automatically safe for multi-step business logic?
 
-**Cross-answer:** No. A sequence like “check then update” may still need atomic APIs or a lock.
+**Cross-answer:**
+
+Individual operations can be thread-safe while a series of operations still has a race. For example, two requests can both check that a key is missing before either adds it. A method such as `TryAdd` makes that individual check and add one operation. A rule that spans several keys may need a separate lock.

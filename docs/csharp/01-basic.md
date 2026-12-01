@@ -48,7 +48,7 @@ The **heap** is for objects. The garbage collector cleans them when nothing poin
 
 **Cross-answer:**
 
-On the heap, as part of that object.
+A struct field lives inside the object that owns it. For example, if a heap-allocated `Order` has a `DateTime` field, that value is stored as part of the order. A value type does not always live on the stack.
 
 ---
 
@@ -96,7 +96,7 @@ Because your class did not overload `==`, so it compares references, and they ar
 
 **Cross-answer:**
 
-A class is `internal` if you write nothing. A member is `private`.
+A top-level class defaults to `internal`, so other assemblies cannot use it directly. A member inside a class defaults to `private`, so only that class can use it directly. For example, a helper class can stay internal while its calculation details remain private.
 
 ---
 
@@ -158,7 +158,7 @@ An array has a fixed size. `List<T>` can grow. `IEnumerable<T>` just means “I 
 
 **Cross-answer:**
 
-So the caller cannot `Add` or `Clear` my inner list. It is a smaller promise.
+`IReadOnlyList<T>` lets the caller count and read items by position without exposing methods such as `Add` or `Clear`. It tells callers how the result is meant to be used. If I need a snapshot that cannot change when the original list changes, I return a copy or an immutable collection.
 
 ---
 
@@ -228,7 +228,7 @@ Namespaces group types so names do not clash. `using System.Linq;` brings names 
 
 **Cross-answer:**
 
-You write `namespace MyApp.Services;` at the top. Same meaning, less nesting. It needs C# 10+.
+In C# 10 or later, I can write `namespace MyApp.Services;` once at the top of a file. The declarations below belong to that namespace. It has the same effect as wrapping them in braces and saves an extra level of indentation.
 
 ---
 
@@ -292,7 +292,7 @@ A property looks like a field (`user.Name`) but it is get/set methods. I can add
 
 **Cross-answer:**
 
-I start with auto properties. I add a backing field when I need extra logic.
+I use an auto-property when storing and retrieving the value is all I need. I add a backing field when I need extra logic, such as rejecting a negative quantity before I save it to the field.
 
 ---
 

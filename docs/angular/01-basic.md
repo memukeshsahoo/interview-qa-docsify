@@ -18,7 +18,7 @@ React is a UI library, so you pick the rest yourself. Angular comes with a lot m
 
 **Cross-answer:**
 
-It means there is a usual way to do things. That helps a team stay consistent. The downside is that the first week feels heavier.
+Angular gives teams a shared set of tools and conventions for things like forms, navigation, and services. If I move from the orders screen to the billing screen, I can expect familiar patterns. There is more to learn up front, but those patterns make it easier to work across the app.
 
 ---
 
@@ -40,13 +40,13 @@ A dumb component just has inputs and outputs, with no HTTP. A smart component ta
 
 **Answer:**
 
-Older apps wrap everything in an `NgModule`. Newer apps use standalone components, where each component imports only what it needs. For new projects, I go standalone.
+A standalone component lists the components, directives, and pipes it uses in its own imports. With the older `NgModule` style, a module declares components and supplies those dependencies to them. For example, a standalone sign-in page can import the forms tools directly, which makes its needs easy to see.
 
 **Cross-question:** Do I still need `AppModule`?
 
 **Cross-answer:**
 
-Not in the new project template. But you will still see it in older repos, so it is worth knowing both.
+A standalone app can start with `bootstrapApplication` and a root component. Services and routing can be configured as application providers. An existing app may still start through `AppModule`, so I follow its setup when adding a feature.
 
 ---
 
@@ -54,19 +54,13 @@ Not in the new project template. But you will still see it in older repos, so it
 
 **Answer:**
 
-`{{ name }}` shows text.
-
-`[value]="name"` sets a property.
-
-`(click)="save()"` listens to an event.
-
-`[(ngModel)]="name"` binds both ways, mostly in forms.
+Angular bindings connect what the user sees and does to the component. On a profile form, `{{ name }}` displays the name, `[value]="name"` fills an input, and `(click)="save()"` runs the save method when the button is clicked. With `[(ngModel)]="name"`, changes go both ways, so typing in the field also updates the component's name.
 
 **Cross-question:** `[value]` vs `value` vs `[attr.value]`?
 
 **Cross-answer:**
 
-`[value]` binds to the DOM property. Plain `value="..."` is just a static attribute. `[attr.*]` sets the HTML attribute. They are not always the same thing.
+Use `[value]` to update the input's current value when the component's data changes. A plain `value="Alice"` sets the starting value. Use `[attr.name]` when you need to set an HTML attribute directly. For example, `[attr.aria-label]` can give an icon button an accessible name.
 
 ---
 
@@ -80,7 +74,7 @@ Both add or remove elements from the DOM. Newer Angular prefers `@if` and `@for`
 
 **Cross-answer:**
 
-Without it, a refresh can rebuild every row. You lose focus, and Angular does extra work for nothing.
+Tracking by a stable ID helps Angular recognize the same item after it fetches the list again. If order 42 comes back as a new JavaScript object, Angular can still reuse its row. That saves work and helps preserve things like keyboard focus.
 
 ---
 
@@ -102,13 +96,13 @@ Then each component instance gets its own copy. That is useful for something lik
 
 **Answer:**
 
-`ng serve` to run locally, `ng build` for a production build, `ng generate component` to create a component, and `ng test` to run tests.
+I use `ng serve` to open the app locally while I edit. `ng generate component` starts a new component with the usual files. I run `ng test` when the project has tests configured, and `ng build` to produce the files that can be deployed.
 
 **Cross-question:** Deploy `ng serve`?
 
 **Cross-answer:**
 
-No. That is only a dev server. In production, you deploy the output of `ng build`.
+`ng serve` runs a development server that updates the page as you edit. For a typical Angular single-page app, I run `ng build` and deploy the generated files to a web host that can serve the app's routes.
 
 ---
 
@@ -116,13 +110,13 @@ No. That is only a dev server. In production, you deploy the output of `ng build
 
 **Answer:**
 
-The router maps a URL to a component. `router-outlet` is the slot where the page shows up. `routerLink` changes the URL without a full page reload.
+The router decides what to show for each address. For example, `/orders/42` can open the details for order 42 in the spot marked by `router-outlet`. A `routerLink` lets the user go there from a list while Angular handles the change within the app.
 
 **Cross-question:** `href` vs `routerLink`?
 
 **Cross-answer:**
 
-`href` reloads the whole app. `routerLink` stays inside Angular. I use `href` only for links to outside sites.
+I use `routerLink` for routes inside the app, such as moving from an order list to an order detail page. Angular swaps the view without loading the entire page again. A normal `href` works well for links like an external help page or a file download.
 
 ---
 
@@ -130,15 +124,13 @@ The router maps a URL to a component. `router-outlet` is the slot where the page
 
 **Answer:**
 
-Template forms use `ngModel` and are quick to set up.
-
-Reactive forms build a `FormGroup` in TypeScript. They are better for testing, dynamic fields and bigger forms.
+In a template-driven form, I describe most of the form in HTML. That works well for a small form such as a newsletter sign-up. In a reactive form, I define fields and validation in TypeScript, which makes it easier to add or remove rows and test rules for a larger form.
 
 **Cross-question:** Where do validators run?
 
 **Cross-answer:**
 
-On the form control. The UI shows the errors. But the API still validates on its side too.
+I attach validation rules to the Angular form control so the user can fix a problem right away. For example, an empty email field can show a message as soon as the user leaves it. I enforce the same rule on the server because requests can arrive without going through the form.
 
 ---
 
@@ -146,13 +138,13 @@ On the form control. The UI shows the errors. But the API still validates on its
 
 **Answer:**
 
-I inject `HttpClient` and call `get`/`post`. That gives me back an Observable. I prefer the `async` pipe or `toSignal`, so I do not forget to unsubscribe.
+I inject `HttpClient` and call a method such as `get` or `post`. It returns an observable that sends the request when something subscribes. For a read that feeds a page, I can let the template use the `async` pipe so Angular starts listening and cleans up when the page closes.
 
 **Cross-question:** Why not `fetch` in the component?
 
 **Cross-answer:**
 
-Because with `HttpClient` I get interceptors, easier tests and typed JSON. It is the default choice in Angular.
+`HttpClient` fits into the rest of Angular. For example, I can add an interceptor to attach the same headers to API calls and use Angular's testing tools to supply a fake response. I still check the shape of data at runtime when I cannot trust it, because a TypeScript type does not validate the server's reply.
 
 ---
 
@@ -160,7 +152,7 @@ Because with `HttpClient` I get interceptors, easier tests and typed JSON. It is
 
 **Answer:**
 
-It is a hook that wraps every HTTP call. I use it to add the auth header, catch a 401, or show a spinner.
+An interceptor runs around requests made through the Angular HTTP client where the interceptor is configured. For example, it can attach a session token to calls to my API or handle an expired sign-in in one place, so every screen does not need to repeat that work.
 
 **Cross-question:** JWT in `localStorage`?
 
@@ -180,7 +172,7 @@ Pipes change how a value is displayed, like `{{ date | date:'short' }}`. Pure pi
 
 **Cross-answer:**
 
-A method call in the template can run on every change detection cycle. A pure pipe is cheaper.
+Angular may call a template method more than once as it checks what needs to update on the page. If the method sorts a list, that work can add up. A pure pipe can reuse the previous result when its inputs stay the same, and I can also compute the list ahead of time.
 
 ---
 
@@ -208,7 +200,7 @@ I use them for things like different API URLs in dev and prod. But anything in t
 
 **Cross-answer:**
 
-No. Anyone can open DevTools and see it. Secret keys stay on the server.
+Anything shipped to the browser can be inspected, including environment values in the compiled JavaScript. A public API address is fine there. I keep credentials such as payment provider secret keys on the server and let the browser call my own API.
 
 ---
 
@@ -264,7 +256,7 @@ They bind CSS classes or inline styles from data. I prefer classes over a big st
 
 **Cross-answer:**
 
-For a single class, I use `[class.active]`. For many, `ngClass`. It is the same idea.
+For a single on-or-off class, I use something like `[class.active]="isSelected"`. For several classes that depend on different conditions, `ngClass` lets me group them. For example, a row can be both selected and overdue.
 
 ---
 
@@ -292,7 +284,7 @@ It means a page, like admin, is not in the first bundle. `loadComponent` / `load
 
 **Cross-answer:**
 
-The first load is faster. Users who never open admin never download it.
+Lazy loading can make the first page faster because the browser downloads less code up front. An admin-only screen can load when someone opens it. If the app preloads that route, the browser may fetch it quietly after the first page has loaded.
 
 ---
 
@@ -306,7 +298,7 @@ It is the old shared module that gives you `ngIf`, `ngFor` and the common pipes.
 
 **Cross-answer:**
 
-A giant SharedModule is a beginner trap. I import only what each component needs.
+I import the pieces each screen actually uses. A small shared module can be convenient in an older app, but putting unrelated features in one large module makes it harder to see what a screen depends on. For example, a read-only page may need a date pipe and no form tools.
 
 ---
 
@@ -348,7 +340,7 @@ Named outlets exist, but most apps need just one. I do not use named outlets unl
 
 **Cross-answer:**
 
-I use `redirectTo: 'home'` with `pathMatch: 'full'`, so it does not swallow every URL.
+I set up the empty route with `redirectTo: 'home'` and `pathMatch: 'full'`. That redirects the bare site URL to the home page. A URL such as `/orders` can still reach the orders route.
 
 ---
 

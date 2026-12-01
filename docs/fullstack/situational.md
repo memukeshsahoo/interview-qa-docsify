@@ -38,7 +38,7 @@ Our incident dashboard cards showed 0. The Network tab showed `[]`. The tenant c
 
 **Cross-answer:**
 
-The Network tab, not a rewrite of the component.
+I first open the browser's Network tab and repeat the action. I check which URL was called, its status, and what came back. If the server returned a list with a different field name than the UI expects, that gives me a specific place to fix.
 
 ---
 
@@ -111,7 +111,7 @@ After a create, the KPI still showed “open = 4” instead of 5 until a refresh
 
 **Cross-answer:**
 
-That's wrong if the list is paged. I count on the server.
+Counting rows on the current page gives the count for that page. If the dashboard should show all open incidents, I ask the API for the total using the same filters and permissions. A page of 20 rows can then show “20 of 157.”
 
 ---
 
@@ -137,7 +137,7 @@ Users attached photos to a ticket. The first version used the original file name
 
 **Cross-answer:**
 
-`HttpClient` with `reportProgress` and `observe: 'events'`. The security checks stay the same.
+Angular can report upload events with `observe: 'events'` and `reportProgress: true` when the HTTP backend supports upload progress. I use the bytes sent to update the progress bar. Once the file reaches the server, I still wait for its response before showing success.
 
 ---
 
@@ -159,7 +159,7 @@ Our incident board felt laggy, but the API took 50ms. The page had 3,000 DOM row
 
 **Cross-answer:**
 
-Measure first, then fix the biggest bar in the waterfall.
+I look at the browser's request timings to see what the user is waiting for. If an image takes longer than the API call, I start with the image. If the API is the slowest part, I measure the work on the server before choosing a fix.
 
 ---
 
@@ -181,7 +181,7 @@ We had a long incident form and a 15-minute token TTL. Save returned 401 and wip
 
 **Cross-answer:**
 
-No. URLs leak through logs and browser history.
+I keep tokens out of URLs because URLs can be saved in browser history and server logs. For a normal API request, I use the app's intended authentication method, such as a protected session cookie or an authorization header.
 
 ---
 
@@ -324,7 +324,7 @@ That verifier branch surprises people. The money moves later, when verification 
 
 **Cross-answer:**
 
-No. Reload the wallet from the API. The in-memory booking DTO doesn't contain the split.
+I reload the wallet from the API so the screen shows the balances the server actually saved. The booking response may confirm the booking without listing each wallet change. Using that response to guess the balance could leave the user looking at the wrong amount.
 
 
 ---

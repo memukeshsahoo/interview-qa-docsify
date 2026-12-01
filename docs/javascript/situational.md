@@ -26,7 +26,7 @@ We had a “Close ticket” button that called `this.api` and crashed, because `
 
 **Cross-answer:**
 
-That creates a new function again and again. I bind once in the class instead.
+Creating a new callback each time can make it hard to remove an earlier listener because removal needs the same function reference. I bind the method once or keep one arrow function on the instance, then use it when adding and removing the listener.
 
 ---
 
@@ -89,7 +89,7 @@ This was the global search in the header. If you typed “inc” and then “inc
 
 **Cross-answer:**
 
-Yes. An `AbortError` is normal here, so I don't show it as a failure toast.
+I treat an `AbortError` from an intentionally canceled search as expected. When someone types a new search, there is no need to show an error for the earlier one. A network failure on the current search still gets a clear message.
 
 ---
 
@@ -138,7 +138,7 @@ An incident title with `<script>` in it showed up as plain text in Angular `{{ t
 
 **Cross-answer:**
 
-I sanitize it with an allow-list. No raw HTML from the user.
+I run the HTML through a trusted sanitizer configured to keep only what the feature needs, such as paragraphs and bold text. If the feature is just a plain comment, I render it as text and let the browser show the markup as ordinary characters.
 
 ---
 
@@ -146,7 +146,7 @@ I sanitize it with an allow-list. No raw HTML from the user.
 
 **Answer:**
 
-I use `Promise.allSettled` and check the `status` of each call.
+`Promise.allSettled` waits for every request and reports which ones succeeded or failed. On a dashboard, I can show the working cards and let the user retry the one that failed. I check each result's `status` before reading its value.
 
 **Example:**
 
@@ -218,7 +218,7 @@ A new developer said, “The API is down.” The Network tab showed a CORS error
 
 **Cross-answer:**
 
-No. That's not a fix you can ship to users.
+Launching a browser with security disabled might change a developer's local test, but it will not help people using the real site. I fix the API's allowed origins or use a development proxy so requests work with standard browser settings.
 
 ---
 

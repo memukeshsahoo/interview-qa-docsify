@@ -114,7 +114,7 @@ A hand-written `Select` is clear, and EF can turn it into SQL. AutoMapper is fas
 
 **Cross-answer:**
 
-I call `Configure<SmtpOptions>(...)` and inject `IOptions<SmtpOptions>`. I don't sprinkle `configuration["Smtp:Password"]` all over the code.
+I bind the email settings to an `SmtpOptions` class with `Configure<SmtpOptions>(...)`. Then the email service gets those settings through `IOptions<SmtpOptions>`. The service can read named properties, and configuration keys stay in one place. The real password comes from a secret store or another protected configuration source.
 
 ---
 
@@ -218,7 +218,7 @@ I build the host, register services, build the app, set up middleware, map endpo
 
 **Cross-answer:**
 
-I move them into extension methods like `AddInfrastructure(config)`. That keeps Program short.
+I group related registrations in methods such as `AddInfrastructure(config)` for the database and storage. That leaves `Program.cs` readable as an overview of what the app needs, while the detailed setup stays together.
 
 ---
 
@@ -232,7 +232,7 @@ Routing matches a URL to an action, like `GET /api/incidents/5`. I set it with a
 
 **Cross-answer:**
 
-APIs almost always use attributes. Conventional routes are more of an old MVC website style.
+Attribute routing puts the route next to the controller or action, which is handy when an API needs a specific URL such as `GET /orders/{id}`. Conventional routing uses one shared URL pattern, which can be convenient for an MVC site with many similar page routes.
 
 ---
 
@@ -246,7 +246,7 @@ It is a marker that turns on API-friendly behaviour: an automatic 400 on a bad m
 
 **Cross-answer:**
 
-Yes, but then I have to handle `ModelState` myself. I keep it on API controllers.
+Yes. Without `[ApiController]` or an equivalent filter, I check `ModelState` and return a suitable error myself. With the attribute, invalid input can get a standard 400 response automatically, before the action runs.
 
 ---
 
@@ -260,7 +260,7 @@ A filter is code that runs around an action, for things like auth, logging, or w
 
 **Cross-answer:**
 
-Middleware. It should run for every request, not only for controllers.
+I use middleware when the behavior should cover the whole request pipeline. For example, a request log should include a request that ends in a 404 before it reaches any controller. A controller filter only runs where the controller pipeline applies.
 
 ---
 
@@ -302,7 +302,7 @@ Yes, by turning on logging in development. I look at it when a query is slow.
 
 **Cross-answer:**
 
-Yes. Some teams use minimal endpoints for health checks and controllers for the rest.
+Both styles can live in the same ASP.NET Core app. I might use a small minimal API endpoint for `/health` and controllers for a set of related order routes. Both go through the app's request pipeline.
 
 ---
 
@@ -316,7 +316,7 @@ It sends HTTP requests over to HTTPS, so passwords are not sent in plain text. I
 
 **Cross-answer:**
 
-No. I fix the URL or the certificate. I don't ship “HTTPS off”.
+I fix the local or deployed HTTPS setup. For example, I can trust the development certificate locally or configure HTTPS correctly at the production proxy. Turning HTTPS off leaves data such as sign-in details without transport protection.
 
 ---
 

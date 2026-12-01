@@ -64,7 +64,7 @@ That's when the server HTML and the client's first draw are different. Common ca
 
 **Answer:**
 
-So the team can't forget it. On real lists, reusing rows isn't optional.
+`@for` requires a tracking expression so Angular knows how to match each item to its existing row. A product ID is a good key for a sortable product list. If the order changes, Angular can move the same rows and preserve their state.
 
 **Cross-question:** Track by index?
 
@@ -154,7 +154,7 @@ I keep shared UI and util libraries. The rule is app → feature → ui → util
 
 **Cross-answer:**
 
-Not until someone outside the repo needs it. Inside a monorepo, path imports are enough.
+Within a single repository, an internal library can usually be shared through normal imports. I publish it as a package when another project needs to install and update it independently. Publishing adds versioning and release work, so I do it when there is a real consumer.
 
 ---
 
@@ -252,7 +252,7 @@ I use lazy routes, I don't import all of lodash, and I check the bundle with sou
 
 **Cross-answer:**
 
-Then I look at SSR, fewer fonts, `NgOptimizedImage`, and less JS on the home page.
+I look at what is slowing down the first view. If a large image appears late, I start with its size and loading settings. If the browser spends too long downloading or running JavaScript, I look at what can load later and whether rendering the first page on the server would help.
 
 ---
 
@@ -322,7 +322,7 @@ I set inputs, call methods, and assert on `component.count()`. For effects, I fl
 
 **Cross-answer:**
 
-Yes, for debounce. Otherwise the tests get slow or flaky.
+For a debounce test, I use a fake clock when the test setup supports it. I can advance the clock by the exact delay and check that a search starts once the user has paused. That keeps the test quick and removes dependence on real timing.
 
 ---
 

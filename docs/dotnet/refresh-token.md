@@ -94,7 +94,9 @@ If they push for “pure stateless refresh”: yes, you *can* make the refresh t
 
 **Follow-up:** Is ASP.NET Core cookie auth stateless?
 
-**Follow-up answer:** No. Cookie auth is a **session** (or a protected cookie that the server issued). JWT access tokens are the stateless style. Mixing cookies and JWT without a clear plan confuses everyone.
+**Follow-up answer:**
+
+It depends on how the cookie is configured. An encrypted, signed authentication cookie can contain enough information for the server to validate it without looking up a session. If the cookie only identifies a ticket stored on the server, the server has to look up that ticket on each request. The storage design is what determines whether the system keeps session state.
 
 ---
 

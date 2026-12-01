@@ -496,7 +496,7 @@ var outgoing = await baseQuery.Where(...Debit...).CountAsync();
 
 **Cross-answer:**
 
-No. I project just the names in the `Select`. `Include` pulls in full object graphs.
+If the screen only needs related names, I pick those name fields in `Select` along with the other fields it displays. For example, an order list can show the customer name without loading the customer's entire record. I use `Include` when I need the related entities themselves.
 
 ---
 
